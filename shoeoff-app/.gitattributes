@@ -1,0 +1,11 @@
+# 윈도우와 맥에서 줄바꿈 문자를 LF로 통일
+* text=auto eol=lf
+
+# 이미지와 문서 파일은 변환하지 않음
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
