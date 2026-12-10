@@ -1,1 +1,6 @@
 .DS_Store
+
+# 비밀 설정 파일은 GitHub에 올리지 않음
+.env
+.env.*
+!.env.example
