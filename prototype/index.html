@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>슈오프 눌러보는 시안</title>
+<meta name="claude:search" content="슈오프 앱의 눌러보는 화면 시안. 지하철 차량번호와 역을 입력한 뒤 자리를 팔거나 사는 흐름을 가짜 데이터로 넘겨 본다. 휴대폰 세로 화면 모양이고 라이트와 다크를 지원한다. 클릭 가능한 프로토타입, 목업.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 배치: 휴대폰 세로 한 화면. 위는 내용, 아래 엄지 영역에 주요 버튼 고정. 강조색은 2호선 녹색. */
+:root {
+  --bg: #EEF2EF;
+  --surface: #FFFFFF;
+  --ink: #16201A;
+  --muted: #55645B;
+  --line: #D3DBD5;
+  --accent: #00803A;
+  --on-accent: #FFFFFF;
+  --accent-soft: #DDF1E4;
+  --warn: #B4441B;
+  --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0E1411; --surface: #182019; --ink: #E9F0EB; --muted: #9FB0A6; --line: #2C3830;
+    --accent: #37C978; --on-accent: #06210F; --accent-soft: #17301F; --warn: #F08A5D;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0E1411; --surface: #182019; --ink: #E9F0EB; --muted: #9FB0A6; --line: #2C3830;
+  --accent: #37C978; --on-accent: #06210F; --accent-soft: #17301F; --warn: #F08A5D;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--line); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.45; font-variant-numeric: tabular-nums; word-break: keep-all; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#frame { height: 100%; max-width: 430px; margin: 0 auto; background: var(--bg); display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+/* 시안 표시줄: 앱 화면이 아님 */
+#demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 12px; background: var(--ink); color: var(--bg); font-size: 13px; }
+#demo-bar button { color: inherit; font-size: 13px; font-weight: 700; min-height: 32px; padding: 0 10px; border: 1px solid currentColor; border-radius: 8px; }
+
+#app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 8px; }
+.bar .grow { flex: 1; }
+.icon-btn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; }
+.icon-btn svg, .swap svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.points { font-weight: 700; padding: 0 8px; }
+.chip { min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; white-space: nowrap; }
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.body > * { flex-shrink: 0; }
+.foot { display: flex; gap: 12px; padding: 12px 16px 20px; }
+.btn { flex: 1; min-height: 60px; border-radius: 16px; font-size: 19px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; }
+.btn small { font-size: 15px; font-weight: 600; }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.btn.kakao { background: #FEE500; color: #191600; border-color: transparent; }
+.btn:disabled { opacity: .4; cursor: default; }
+h1 { font-size: 26px; line-height: 1.3; margin: 0; text-wrap: balance; }
+h2 { font-size: 17px; margin: 0; color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* S1 */
+.login { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 24px; gap: 8px; }
+.logo { font-size: 52px; font-weight: 800; letter-spacing: -1px; color: var(--accent); }
+
+/* S2 */
+.digits { display: flex; gap: 10px; justify-content: center; }
+.digit { width: 60px; height: 76px; border-radius: 14px; background: var(--surface); border: 2px solid var(--line); display: grid; place-items: center; font-size: 38px; font-weight: 700; }
+.digit.on { border-color: var(--accent); }
+.error { color: var(--warn); font-weight: 700; text-align: center; min-height: 26px; }
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px 16px 20px; }
+.keypad button { min-height: 64px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 28px; font-weight: 600; display: grid; place-items: center; }
+.keypad .blank { visibility: hidden; }
+
+/* S3 */
+.route { display: flex; align-items: stretch; gap: 6px; }
+.field { flex: 1; min-width: 0; min-height: 76px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-align: left; font-size: 20px; font-weight: 700; }
+.field.empty { font-size: 16px; font-weight: 500; color: var(--muted); }
+.swap { width: 48px; border-radius: 14px; display: grid; place-items: center; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.chip.sel { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.pair { display: flex; gap: 8px; }
+.pair .btn { min-height: 56px; font-size: 17px; }
+.pair .btn.sel { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+/* S4 */
+.halves { flex: 1; display: flex; gap: 8px; padding: 0 16px 20px; min-height: 0; }
+.halves button { flex: 1; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); font-size: 26px; font-weight: 800; }
+.mini { display: flex; gap: 6px; padding: 0 16px; }
+.mini button { min-height: 48px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.map { overflow-x: auto; padding: 8px 0 12px; }
+.maprow { display: flex; gap: 4px; width: max-content; padding: 0 16px; align-items: stretch; }
+.aisle { height: 44px; }
+.seat { width: 48px; height: 60px; border-radius: 10px 10px 6px 6px; background: var(--surface); border: 2px solid var(--accent); }
+.seat.pri { border-style: dashed; }
+.seat.far { height: 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--line); }
+.door { width: 44px; height: 26px; align-self: flex-end; border: 2px solid var(--muted); border-radius: 4px; background: linear-gradient(to right, transparent 46%, var(--muted) 46%, var(--muted) 54%, transparent 54%); }
+.maprow.far .door { align-self: flex-start; }
+
+/* S5 */
+.camera { flex: 1; min-height: 0; background: #1B1F1D; display: grid; place-items: center; overflow: hidden; }
+.camera svg { width: 100%; height: 100%; }
+.shutter-bar { background: #000; padding: 16px 0 24px; display: grid; place-items: center; }
+.shutter { width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 5px solid #000; box-shadow: 0 0 0 4px #fff; }
+
+/* S6 */
+.status { font-size: 40px; font-weight: 800; color: var(--accent); }
+
+/* S7, S8 */
+.listing h3 { margin: 0; font-size: 22px; }
+.listing .btn { margin-top: 8px; min-height: 56px; flex: none; }
+.car { width: 132px; margin: 0 auto; border: 2px solid var(--muted); border-radius: 20px; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; background: var(--surface); }
+.car .r { display: flex; justify-content: space-between; }
+.car .s { width: 30px; height: 11px; border-radius: 3px; background: var(--line); }
+.car .s.hit { background: var(--accent); outline: 3px solid var(--accent); outline-offset: 1px; }
+.car .d { height: 12px; display: flex; justify-content: space-between; }
+.car .d i { width: 4px; background: var(--muted); border-radius: 2px; }
+.me { margin: 6px auto 0; width: 44px; height: 30px; border-radius: 15px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 15px; font-weight: 700; }
+.photo { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 3; background: #2A2F2C; }
+.photo svg { width: 100%; height: 100%; display: block; }
+.say { font-size: 22px; font-weight: 700; line-height: 1.4; text-wrap: balance; }
+
+/* 목록, 양식 */
+.list { display: flex; flex-direction: column; }
+.list .row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.list .row:last-child { border-bottom: 0; }
+.tag { font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: var(--accent-soft); white-space: nowrap; }
+.tag.off { background: var(--line); color: var(--muted); }
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+input, select { min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 0 12px; width: 100%; }
+
+/* 겹쳐 뜨는 것 */
+#overlay:empty { display: none; }
+#overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; }
+.full { flex: 1; min-height: 0; background: var(--bg); display: flex; flex-direction: column; }
+.dim { flex: 1; background: rgba(0, 0, 0, .5); display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet { background: var(--bg); border-radius: 20px 20px 0 0; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 12px; max-height: 88%; overflow-y: auto; }
+.sheet .btn { flex: none; }
+.result { width: 100%; min-height: 56px; text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); font-size: 19px; font-weight: 600; }
+.result span { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 8px; }
+#toast { position: absolute; left: 16px; right: 16px; bottom: 100px; z-index: 6; background: var(--ink); color: var(--bg); padding: 14px 16px; border-radius: 14px; font-weight: 600; text-align: center; }
+#toast:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="demo-bar"><span>화면 시안 · 가짜 데이터</span><button type="button" data-a="demoOpen">시연 도구</button></div>
+  <div id="app"></div>
+  <div id="overlay"></div>
+  <div id="toast" role="status"></div>
+</div>
+<script>
+'use strict';
+
+/* ===== 1. 운영 수치 (실제 개발에서는 설정 파일 한 곳) ===== */
+const CONFIG = {
+  signupPoints: 1000,
+  viewPrice: 200,
+  rewardTable: [[100, 70], [200, 15], [500, 10], [1000, 5]],
+  rewardPerDay: 2,
+  minWithdraw: 10000,
+  minSeatStops: 3,        // 구매자가 앉아서 갈 최소 정거장
+  endBeforeStops: 2,      // 판매자 하차 몇 정거장 전에 판매를 끝낼지
+  askDirectionDiff: 6,    // 양쪽 정거장 수 차이가 이 값 이하이면 방향을 물음
+  keepInfoMinutes: 15,    // 판매 종료 뒤 구매자에게 자리 정보를 더 보여주는 시간
+  demoMinutesPerStop: 2,  // 시안용 임시값. 실제로는 서울교통공사 역 사이 소요 시간 표를 씀
+  viaStations: ['강남', '잠실', '왕십리', '시청', '홍대입구', '신도림', '사당', '교대', '건대입구', '을지로입구', '신촌', '서울대입구'],
+  banks: ['국민은행', '신한은행', '우리은행', '하나은행', '농협은행', '카카오뱅크', '토스뱅크'],
+};
+
+/* ===== 2. 노선 설정 (line_configs 임시값. verified가 false인 동안 확정값이 아님) ===== */
+const LINE = {
+  line: '2',
+  carCount: 10,
+  carNumberDigits: 4,                       // [노선 1][칸 순서 1][편성번호 끝 2]
+  formationRange: [1, 99],                  // 실측 전 임시
+  frontCarSeq: { inner: 0, outer: 9 },      // 방향별 맨 앞 칸. 실측 전 임시
+  seatLayout: [['end_front', 3], ['door1_2', 6], ['door2_3', 6], ['door3_4', 6], ['end_rear', 3]],
+  prioritySections: ['end_front', 'end_rear'], // 노약자석 위치. 실측 전 임시
+  verified: false,
+};
+
+/* ===== 3. 화면 문구 (한 곳에 모음) ===== */
+const TEXT = {
+  brand: '슈오프',
+  login: '카카오로 시작하기',
+  carPrompt: '지금 탄 칸의 번호',
+  carError: '번호를 다시 확인해 주세요',
+  fromEmpty: '지금 어느 역 근처인가요?',
+  toEmpty: '어디서 내리세요?',
+  transferAsk: '어디서 갈아타세요?',
+  via: n => `${n} 거쳐서`,
+  recent: (a, b) => `${a}에서 ${b}${josaRo(b)}`,
+  sell: '팔기',
+  buy: '사기',
+  onSale: n => `판매 중 ${n}석`,
+  dirAsk: '열차가 어느 쪽으로 달리나요?',
+  left: '내 왼쪽',
+  right: '내 오른쪽',
+  selling: '판매 중',
+  viewed: n => `${n}명이 봤어요`,
+  thisSale: '이번 판매 포인트',
+  reward: '등록 보상',
+  income: '판매 수익',
+  pending: '확정 대기',
+  confirmed: '확정',
+  cancelled: '취소',
+  cancelSale: '판매 취소',
+  cancelAsk: '판매를 취소할까요?',
+  cancelWarn: n => `본 사람 ${n}명에게 포인트를 돌려주고, 이번 판매 포인트가 사라져요`,
+  cancelYes: '판매 취소',
+  keep: '계속 판매',
+  saleEnded: '판매가 끝났어요',
+  saleCancelled: '판매를 취소했어요',
+  emptyList: '이 열차에 판매 중인 자리가 없어요',
+  view: p => `보기 ${p}p`,
+  viewAgain: '다시 보기',
+  noPoints: '포인트 부족',
+  sitFor: n => `앉아서 ${n}정거장`,
+  getsOff: (s, n) => `${s}에서 내림 (${n}정거장 뒤)`,
+  ahead: n => `진행 방향으로 ${n}칸 앞`,
+  behind: n => `진행 방향 반대로 ${n}칸 뒤`,
+  sameCar: '같은 칸',
+  me: '나',
+  sideWord: { left: '왼쪽', right: '오른쪽' },
+  walkFirst: (side, m) => `${side} 줄, 들어가서 ${m}번째 자리`,
+  walkAfter: (side, d, m) => `${side} 줄, ${d} 문 지나서 ${m}번째 자리`,
+  sameBetween: (side, a, b, m) => `진행 방향을 바라보고 ${side} 줄, 앞에서 ${a} 문과 ${b} 문 사이, 앞에서 ${m}번째 자리`,
+  sameFront: (side, m) => `진행 방향을 바라보고 ${side} 줄, 맨 앞 문 앞쪽, 앞에서 ${m}번째 자리`,
+  sameRear: (side, m) => `진행 방향을 바라보고 ${side} 줄, 맨 뒤 문 뒤쪽, 앞에서 ${m}번째 자리`,
+  menu: { s9: '내역', s10: '출금', s11: '설정' },
+  history: '내역',
+  ledger: '포인트',
+  sales: '판매 내역',
+  views: '보기 내역',
+  none: '아직 없어요',
+  withdraw: '출금',
+  withdrawNeed: p => `확정 포인트 ${p}p부터 출금할 수 있어요`,
+  bank: '은행', holder: '예금주', account: '계좌번호', amount: '출금 포인트',
+  withdrawDo: '출금 신청',
+  withdrawDone: '출금 신청을 받았어요',
+  settings: '설정',
+  logout: '로그아웃',
+  leave: '탈퇴',
+  leaveAsk: '탈퇴할까요?',
+  leaveWarn: p => `남은 포인트 ${p}p가 사라져요`,
+  leaveYes: '탈퇴',
+  no: '아니요',
+  reasons: { signup: '가입 포인트', register_reward: '등록 보상', sale: '판매 수익', view: '보기', refund: '환불', withdraw: '출금', demo: '시연용 조정' },
+  searchFrom: '역 이름',
+  ended: '종료',
+};
+
+/* ===== 4. 정적 데이터 ===== */
+// 2호선 본선 43개 역. 배열 순서가 내선(시계 방향) 진행 순서
+const MAIN = ['시청', '을지로입구', '을지로3가', '을지로4가', '동대문역사문화공원', '신당', '상왕십리', '왕십리', '한양대', '뚝섬', '성수', '건대입구', '구의', '강변', '잠실나루', '잠실', '잠실새내', '종합운동장', '삼성', '선릉', '역삼', '강남', '교대', '서초', '방배', '사당', '낙성대', '서울대입구', '봉천', '신림', '신대방', '구로디지털단지', '대림', '신도림', '문래', '영등포구청', '당산', '합정', '홍대입구', '신촌', '이대', '아현', '충정로'];
+// 다른 노선 역은 시안에 일부만 넣음
+const OTHER = [
+  { name: '여의도', lines: ['5호선', '9호선'] },
+  { name: '광화문', lines: ['5호선'] },
+  { name: '서울역', lines: ['1호선', '4호선'] },
+  { name: '고속터미널', lines: ['3호선', '7호선', '9호선'] },
+  { name: '판교', lines: ['신분당선'] },
+  { name: '석촌', lines: ['8호선', '9호선'] },
+  { name: '인천공항1터미널', lines: ['공항철도'] },
+  { name: '용답', lines: ['성수지선'] },
+  { name: '도림천', lines: ['신정지선'] },
+  { name: '탑석', lines: ['의정부경전철'] },
+];
+const TRANSFER = {
+  '1호선': ['시청', '신도림'], '3호선': ['을지로3가', '교대'], '4호선': ['동대문역사문화공원', '사당'],
+  '5호선': ['을지로4가', '동대문역사문화공원', '왕십리', '영등포구청', '충정로'], '6호선': ['신당', '합정'],
+  '7호선': ['건대입구', '대림'], '8호선': ['잠실'], '9호선': ['종합운동장', '당산'], '신분당선': ['강남'],
+  '공항철도': ['홍대입구'], '성수지선': ['성수'], '신정지선': ['신도림'],
+};
+
+/* ===== 5. 계산 (순환선은 원형 순서로) ===== */
+const N = MAIN.length;
+const idx = n => MAIN.indexOf(n);
+const stops = (a, b, dir) => { const cw = (idx(b) - idx(a) + N) % N; return dir === 'inner' ? cw : (N - cw) % N; };
+const stationAt = (a, k, dir) => MAIN[(((idx(a) + (dir === 'inner' ? k : -k)) % N) + N) % N];
+
+function judge(from, alight) {
+  const cw = stops(from, alight, 'inner'), ccw = N - cw;
+  return { auto: cw < ccw ? 'inner' : 'outer', ask: Math.abs(cw - ccw) <= CONFIG.askDirectionDiff };
+}
+function viaFor(from, alight, dir) {
+  const len = stops(from, alight, dir);
+  let best = null, gap = 99;
+  for (const v of CONFIG.viaStations) {
+    const p = stops(from, v, dir);
+    if (p > 0 && p < len && Math.abs(p - len / 2) < gap) { best = v; gap = Math.abs(p - len / 2); }
+  }
+  return best || stationAt(from, Math.round(len / 2), dir);
+}
+function transferCandidates(final) {
+  const set = [];
+  for (const l of final.lines) for (const s of (TRANSFER[l] || [])) if (!set.includes(s)) set.push(s);
+  return set.length ? set : MAIN.slice();
+}
+const carSeq = car => Number(car[1]);
+// 진행 방향 기준 위치. 0이 맨 앞
+const carPos = (seq, dir) => LINE.frontCarSeq[dir] === 0 ? seq : LINE.carCount - 1 - seq;
+const seqAtPos = (pos, dir) => LINE.frontCarSeq[dir] === 0 ? pos : LINE.carCount - 1 - pos;
+const totalSeats = LINE.seatLayout.reduce((a, s) => a + s[1], 0);
+
+// 판매자 화면의 선택을 진행 방향 기준 값으로 바꿈. 좌우가 뒤집히면 안 되는 핵심 함수
+// side: 열차가 달리는 쪽이 내 왼쪽인지 오른쪽인지. pos: 내 줄에서 화면 왼쪽부터 0번
+function convertSeat(side, pos) {
+  let t = side === 'left' ? pos : totalSeats - 1 - pos; // 진행 방향 맨 앞부터 0번
+  for (const [sec, size] of LINE.seatLayout) {
+    if (t < size) return { side, sec, i: t + 1 };
+    t -= size;
+  }
+  return null;
+}
+// 구매자가 걷는 방향 기준으로 바꿈. walk: fwd(앞 칸으로), back(뒤 칸으로), same(같은 칸)
+function walkView(seat, walk) {
+  const order = LINE.seatLayout.map(s => s[0]);
+  const size = LINE.seatLayout.find(s => s[0] === seat.sec)[1];
+  const secNo = order.indexOf(seat.sec);
+  if (walk === 'back') return { side: seat.side === 'left' ? 'right' : 'left', doors: secNo, m: seat.i };
+  if (walk === 'fwd') return { side: seat.side, doors: order.length - 1 - secNo, m: size - seat.i + 1 };
+  return { side: seat.side, doors: secNo, m: seat.i };
+}
+const ORD = ['첫', '두', '세', '네', '다섯'];
+function seatSentence(seat, walk) {
+  const v = walkView(seat, walk), side = TEXT.sideWord[v.side];
+  if (walk === 'same') {
+    if (v.doors === 0) return TEXT.sameFront(side, v.m);
+    if (v.doors === LINE.seatLayout.length - 1) return TEXT.sameRear(side, v.m);
+    return TEXT.sameBetween(side, ORD[v.doors - 1] + ' 번째', ORD[v.doors] + ' 번째', v.m);
+  }
+  return v.doors === 0 ? TEXT.walkFirst(side, v.m) : TEXT.walkAfter(side, ORD[v.doors - 1] + ' 번째', v.m);
+}
+const walkOf = diff => diff > 0 ? 'fwd' : diff < 0 ? 'back' : 'same';
+const distText = diff => diff > 0 ? TEXT.ahead(diff) : diff < 0 ? TEXT.behind(-diff) : TEXT.sameCar;
+
+const CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+const cho = s => [...s].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : c; }).join('');
+const hit = (name, q) => !q || name.includes(q) || cho(name).includes(q);
+function josaRo(word) {
+  const k = word.charCodeAt(word.length - 1) - 0xAC00;
+  if (k < 0 || k >= 11172) return '로';
+  const jong = k % 28;
+  return jong === 0 || jong === 8 ? '로' : '으로';
+}
+const won = n => n.toLocaleString('ko-KR');
+
+/* ===== 6. 상태 ===== */
+function fresh() {
+  return {
+    screen: 's1', loggedIn: false, ledger: [], seq: 1,
+    car: '', carErr: false,
+    from: null, final: null, alight: null, dir: null, dirAsk: false, dirPicked: false,
+    recents: [
+      { from: '강남', final: { name: '여의도', lines: ['5호선', '9호선'] }, alight: '당산', dir: 'inner' },
+      { from: '신도림', final: { name: '삼성', lines: null }, alight: '삼성', dir: 'outer' },
+    ],
+    recentStations: [{ name: '강남', lines: null }, { name: '신도림', lines: null }, { name: '삼성', lines: null }, { name: '여의도', lines: ['5호선', '9호선'] }],
+    side: null, seat: null, listing: null, rewardCount: 0, sales: [],
+    market: [], bought: {}, viewing: null, views: [],
+    search: null, sheet: null, demoEmpty: false, theme: 'auto',
+  };
+}
+let S = fresh();
+const HOST_THEME = document.documentElement.dataset.theme || null;
+const balance = st => S.ledger.filter(e => e.status === st).reduce((a, e) => a + e.amount, 0);
+const add = (reason, amount, status, ref) => S.ledger.push({ reason, amount, status, ref: ref || null });
+
+function settle() {
+  const f = S.final;
+  if (!f) S.alight = null;
+  else if (!f.lines) S.alight = f.name;
+  else { const c = transferCandidates(f); if (c.length === 1) S.alight = c[0]; else if (!c.includes(S.alight)) S.alight = null; }
+  if (S.from && S.alight && S.from !== S.alight) {
+    const j = judge(S.from, S.alight);
+    S.dirAsk = j.ask;
+    if (!j.ask) S.dir = j.auto; else if (!S.dirPicked) S.dir = null;
+  } else { S.dir = null; S.dirAsk = false; }
+}
+const routeReady = () => !!(S.from && S.alight && S.dir && S.from !== S.alight);
+const canSell = () => routeReady() && stops(S.from, S.alight, S.dir) > CONFIG.endBeforeStops;
+
+function saveRecent() {
+  const r = { from: S.from, final: S.final, alight: S.alight, dir: S.dir };
+  S.recents = [r, ...S.recents.filter(x => !(x.from === r.from && x.final.name === r.final.name && x.alight === r.alight && x.dir === r.dir))];
+}
+function rememberStation(st) { S.recentStations = [st, ...S.recentStations.filter(x => x.name !== st.name)].slice(0, 8); }
+
+// 시안용 가짜 판매글. 실제로는 서버가 노출 조건을 판단해 내려줌
+function buildMarket() {
+  if (S.demoEmpty || !routeReady()) return [];
+  const n = stops(S.from, S.alight, S.dir);
+  const lo = CONFIG.endBeforeStops + 1, hi = n - CONFIG.minSeatStops;
+  if (hi < lo) return [];
+  const myPos = carPos(carSeq(S.car), S.dir);
+  const base = [
+    { o: 2, v: 0, seat: { side: 'left', sec: 'door2_3', i: 4 }, f: 0.4 },
+    { o: -1, v: 2, seat: { side: 'right', sec: 'door1_2', i: 2 }, f: 1 },
+    { o: 0, v: 1, seat: { side: 'left', sec: 'end_rear', i: 1 }, f: 0 },
+    { o: 5, v: 0, seat: { side: 'right', sec: 'door3_4', i: 6 }, f: 0.7 },
+  ];
+  const seen = {}, out = [];
+  base.forEach((b, i) => {
+    const k = lo + Math.round((hi - lo) * b.f);
+    const pos = Math.min(LINE.carCount - 1, Math.max(0, myPos - b.o));
+    const key = k + '/' + pos;
+    if (seen[key]) return;
+    seen[key] = true;
+    const id = [S.car.slice(2), S.from, S.alight, S.dir, i].join('-');
+    out.push({ id, diff: myPos - pos, k, sit: n - k, alight: stationAt(S.from, k, S.dir), views: b.v + (S.bought[id] ? 1 : 0), seat: b.seat, shoe: i, car: LINE.line + seqAtPos(pos, S.dir) + S.car.slice(2) });
+  });
+  return out.sort((a, b) => Math.abs(a.diff) - Math.abs(b.diff) || b.sit - a.sit);
+}
+function drawReward() {
+  let r = Math.random() * 100;
+  for (const [p, w] of CONFIG.rewardTable) { if (r < w) return p; r -= w; }
+  return CONFIG.rewardTable[0][0];
+}
+function registerListing() {
+  const n = stops(S.from, S.alight, S.dir), id = 'L' + (S.seq++);
+  let reward = 0;
+  if (S.rewardCount < CONFIG.rewardPerDay) { reward = drawReward(); S.rewardCount++; add('register_reward', reward, 'pending', id); }
+  S.listing = { id, car: S.car, from: S.from, alight: S.alight, dir: S.dir, seat: S.seat, views: 0, reward,
+    endStation: stationAt(S.from, n - CONFIG.endBeforeStops, S.dir), endMinutes: (n - CONFIG.endBeforeStops) * CONFIG.demoMinutesPerStop };
+}
+function closeListing(status) {
+  const l = S.listing;
+  if (!l) return;
+  if (status === 'cancelled') S.ledger.forEach(e => { if (e.ref === l.id) e.status = 'cancelled'; });
+  S.sales.unshift({ from: l.from, alight: l.alight, views: l.views, status });
+  S.listing = null;
+}
+const home = () => { S.car = ''; S.carErr = false; S.screen = !S.loggedIn ? 's1' : S.listing ? 's6' : 's2'; };
+
+/* ===== 7. 화면 ===== */
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  swap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h13l-3-3M17 16H4l3 3"/></svg>',
+  del: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-5-6zM13 10l4 4M17 10l-4 4"/></svg>',
+  close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+const SHOES = [['#F2F2EE', '#C9302C'], ['#1E1E22', '#E8E8E8'], ['#6B4A2B', '#D9B98A'], ['#2F5FA8', '#FFFFFF']];
+function shoeSvg(v) {
+  const [c, d] = SHOES[v % SHOES.length];
+  const one = x => `<g transform="translate(${x} 40)"><path d="M0 60c0-40 12-70 40-70s40 30 40 70v90c0 26-18 40-40 40S0 176 0 150z" fill="${c}"/><path d="M14 30h52M14 52h52M14 74h52" stroke="${d}" stroke-width="7" stroke-linecap="round"/><path d="M8 118h64v32c0 20-14 28-32 28S8 170 8 150z" fill="${d}" opacity=".85"/></g>`;
+  return `<svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="신발 사진"><rect width="320" height="240" fill="#3A413D"/><path d="M0 0h320M0 60h320M0 120h320M0 180h320" stroke="#444C47" stroke-width="2"/>${one(62)}${one(178)}</svg>`;
+}
+const bar = o => `<div class="bar">${o.back ? `<button type="button" class="icon-btn" data-a="back" aria-label="뒤로">${ICON.back}</button>` : ''}${o.left || ''}<span class="grow"></span>${o.points === false ? '' : `<span class="points">${won(balance('confirmed'))}p</span>`}${o.menu ? `<button type="button" class="icon-btn" data-a="menu" aria-label="메뉴">${ICON.menu}</button>` : ''}</div>`;
+
+const SCREENS = {
+  s1: () => `<div class="screen"><div class="login"><div class="logo">${TEXT.brand}</div></div>
+    <div class="foot"><button type="button" class="btn kakao" data-a="login">${TEXT.login}</button></div></div>`,
+
+  s2: () => {
+    const d = [0, 1, 2, 3].map(i => `<div class="digit ${i === S.car.length ? 'on' : ''}">${S.car[i] || ''}</div>`).join('');
+    const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button type="button" data-a="key" data-k="${k}">${k}</button>`).join('');
+    return `<div class="screen">${bar({ menu: true })}
+      <div class="body" style="justify-content:center"><h1 style="text-align:center">${TEXT.carPrompt}</h1><div class="digits">${d}</div><div class="error">${S.carErr ? TEXT.carError : ''}</div></div>
+      <div class="keypad">${keys}<button type="button" class="blank" tabindex="-1" aria-hidden="true"></button><button type="button" data-a="key" data-k="0">0</button><button type="button" data-a="del" aria-label="지우기">${ICON.del}</button></div></div>`;
+  },
+
+  s3: () => {
+    const cand = S.final && S.final.lines ? transferCandidates(S.final) : [];
+    const transfer = cand.length > 1 ? `<div><h2>${TEXT.transferAsk}</h2><div class="chips" style="margin-top:8px">${cand.map(c => `<button type="button" class="chip ${c === S.alight ? 'sel' : ''}" data-a="pickTransfer" data-n="${c}">${c}</button>`).join('')}</div></div>` : '';
+    const ask = S.dirAsk ? `<div class="pair">${['inner', 'outer'].map(d => `<button type="button" class="btn ${S.dir === d ? 'sel' : ''}" data-a="pickDir" data-d="${d}">${TEXT.via(viaFor(S.from, S.alight, d))}</button>`).join('')}</div>` : '';
+    const rec = S.recents.map((r, i) => `<button type="button" class="chip" data-a="recent" data-i="${i}">${TEXT.recent(r.from, r.final.name)}</button>`).join('');
+    const n = routeReady() ? buildMarket().length : null;
+    return `<div class="screen">${bar({ back: true, left: `<button type="button" class="chip" data-a="editCar">${S.car}</button>` })}
+      <div class="body">
+        <div class="route">
+          <button type="button" class="field ${S.from ? '' : 'empty'}" data-a="openSearch" data-f="from">${S.from || TEXT.fromEmpty}</button>
+          <button type="button" class="swap" data-a="swap" aria-label="두 역 바꾸기">${ICON.swap}</button>
+          <button type="button" class="field ${S.final ? '' : 'empty'}" data-a="openSearch" data-f="final">${S.final ? S.final.name : TEXT.toEmpty}</button>
+        </div>
+        ${transfer}${ask}
+        <div class="chips scroll">${rec}</div>
+      </div>
+      <div class="foot">
+        <button type="button" class="btn" data-a="sell" ${canSell() ? '' : 'disabled'}>${TEXT.sell}</button>
+        <button type="button" class="btn primary" data-a="buy" ${routeReady() ? '' : 'disabled'}>${TEXT.buy}${n === null ? '' : `<small>${TEXT.onSale(n)}</small>`}</button>
+      </div></div>`;
+  },
+
+  s4: () => {
+    if (!S.side) return `<div class="screen">${bar({ back: true, points: false })}<div class="body" style="flex:none"><h1>${TEXT.dirAsk}</h1></div>
+      <div class="halves"><button type="button" data-a="side" data-v="left">${TEXT.left}</button><button type="button" data-a="side" data-v="right">${TEXT.right}</button></div></div>`;
+    const order = S.side === 'left' ? LINE.seatLayout : LINE.seatLayout.slice().reverse();
+    let pos = 0, mine = '', far = '', mini = '';
+    order.forEach(([sec, size], si) => {
+      if (si > 0) { mine += '<div class="door"></div>'; far += '<div class="door"></div>'; }
+      const pri = LINE.prioritySections.includes(sec) ? 'pri' : '';
+      mini += `<button type="button" style="flex:${size}" data-a="mapJump" data-s="${si}" aria-label="${si + 1}번째 구간으로"></button>`;
+      for (let j = 0; j < size; j++) {
+        mine += `<button type="button" class="seat ${pri}" ${j === 0 ? `id="sec-${si}"` : ''} data-a="seat" data-p="${pos}" aria-label="자리 ${pos + 1}"></button>`;
+        far += '<div class="seat far"></div>';
+        pos++;
+      }
+    });
+    return `<div class="screen">${bar({ back: true, points: false })}
+      <div class="pair" style="padding:0 16px">${['left', 'right'].map(v => `<button type="button" class="btn ${S.side === v ? 'sel' : ''}" data-a="side" data-v="${v}">${TEXT[v]}</button>`).join('')}</div>
+      <div class="body" style="padding-left:0;padding-right:0;justify-content:center;gap:12px">
+        <div class="mini">${mini}</div>
+        <div class="map" id="map"><div class="maprow far">${far}</div><div class="aisle"></div><div class="maprow">${mine}</div></div>
+      </div></div>`;
+  },
+
+  s5: () => `<div class="screen"><div class="camera">${shoeSvg(0)}</div>
+    <div class="shutter-bar"><button type="button" class="shutter" data-a="shutter" aria-label="찍기"></button></div></div>`,
+
+  s6: () => {
+    const l = S.listing;
+    return `<div class="screen">${bar({ menu: true })}
+      <div class="body"><div class="status">${TEXT.selling}</div>
+        ${l.views ? `<h1>${TEXT.viewed(l.views)}</h1>` : ''}
+        <div class="card"><h2>${TEXT.thisSale}</h2>
+          ${l.reward ? `<div class="row"><span>${TEXT.reward} ${won(l.reward)}p</span><span class="tag">${TEXT.pending}</span></div>` : ''}
+          <div class="row"><span>${TEXT.income} ${won(l.views * CONFIG.viewPrice)}p</span><span class="tag">${TEXT.pending}</span></div>
+        </div>
+      </div>
+      <div class="foot"><button type="button" class="btn" data-a="cancelAsk">${TEXT.cancelSale}</button></div></div>`;
+  },
+
+  s7: () => {
+    const poor = balance('confirmed') < CONFIG.viewPrice;
+    const cards = S.market.map((l, i) => {
+      const again = S.bought[l.id];
+      return `<div class="card listing"><h3>${distText(l.diff)}</h3><div>${TEXT.sitFor(l.sit)}</div><div>${TEXT.getsOff(l.alight, l.k)}</div>${l.views ? `<div class="muted">${TEXT.viewed(l.views)}</div>` : ''}
+        <button type="button" class="btn ${again ? '' : 'primary'}" data-a="view" data-i="${i}" ${!again && poor ? 'disabled' : ''}>${again ? TEXT.viewAgain : poor ? TEXT.noPoints : TEXT.view(CONFIG.viewPrice)}</button></div>`;
+    }).join('');
+    return `<div class="screen">${bar({ back: true })}<div class="body">${cards || `<h1 style="margin:auto;text-align:center">${TEXT.emptyList}</h1>`}</div></div>`;
+  },
+
+  s8: () => {
+    const l = S.viewing, walk = walkOf(l.diff);
+    const secs = walk === 'back' ? LINE.seatLayout.slice().reverse() : LINE.seatLayout;
+    const leftSide = walk === 'back' ? 'right' : 'left', rightSide = walk === 'back' ? 'left' : 'right';
+    let pic = '';
+    secs.forEach(([sec, size], si) => {
+      if (si > 0) pic += '<div class="d"><i></i><i></i></div>';
+      for (let r = 0; r < size; r++) {
+        const i = walk === 'back' ? size - r : r + 1;
+        const on = side => l.seat.sec === sec && l.seat.i === i && l.seat.side === side ? 'hit' : '';
+        pic += `<div class="r"><div class="s ${on(leftSide)}"></div><div class="s ${on(rightSide)}"></div></div>`;
+      }
+    });
+    return `<div class="screen">${bar({ back: true })}
+      <div class="body"><h1>${distText(l.diff)}</h1>
+        <div><div class="car" role="img" aria-label="칸 안 자리 그림">${pic}</div>${walk === 'same' ? '' : `<div class="me">${TEXT.me}</div>`}</div>
+        <div class="say">${seatSentence(l.seat, walk)}</div>
+        <div class="photo">${shoeSvg(l.shoe)}</div>
+        <div class="card">${TEXT.getsOff(l.alight, l.k)}</div>
+      </div></div>`;
+  },
+
+  s9: () => {
+    const led = S.ledger.slice().reverse().map(e => `<div class="row"><span>${TEXT.reasons[e.reason]}</span><span>${e.amount > 0 ? '+' : ''}${won(e.amount)}p <span class="tag ${e.status === 'cancelled' ? 'off' : ''}">${TEXT[e.status]}</span></span></div>`).join('');
+    const sales = S.sales.map(s => `<div class="row"><span>${TEXT.recent(s.from, s.alight)}</span><span>${s.views ? TEXT.viewed(s.views) + ' ' : ''}<span class="tag off">${s.status === 'cancelled' ? TEXT.cancelled : TEXT.ended}</span></span></div>`).join('');
+    const views = S.views.map(v => `<div class="row"><span>${v.dist}</span><span class="muted">${TEXT.getsOff(v.alight, v.k)}</span></div>`).join('');
+    const none = `<div class="row muted">${TEXT.none}</div>`;
+    return `<div class="screen">${bar({ back: true, points: false, left: `<h1>${TEXT.history}</h1>` })}
+      <div class="body">
+        <div class="card"><div class="row"><span>${TEXT.confirmed}</span><strong>${won(balance('confirmed'))}p</strong></div><div class="row"><span>${TEXT.pending}</span><strong>${won(balance('pending'))}p</strong></div></div>
+        <div class="card"><h2>${TEXT.ledger}</h2><div class="list">${led || none}</div></div>
+        <div class="card"><h2>${TEXT.sales}</h2><div class="list">${sales || none}</div></div>
+        <div class="card"><h2>${TEXT.views}</h2><div class="list">${views || none}</div></div>
+      </div></div>`;
+  },
+
+  s10: () => {
+    const ok = balance('confirmed') >= CONFIG.minWithdraw;
+    return `<div class="screen">${bar({ back: true, left: `<h1>${TEXT.withdraw}</h1>` })}
+      <div class="body">
+        ${ok ? '' : `<div class="card muted">${TEXT.withdrawNeed(won(CONFIG.minWithdraw))}</div>`}
+        <label>${TEXT.bank}<select id="w-bank" ${ok ? '' : 'disabled'}>${CONFIG.banks.map(b => `<option>${b}</option>`).join('')}</select></label>
+        <label>${TEXT.holder}<input id="w-holder" autocomplete="off" ${ok ? '' : 'disabled'}></label>
+        <label>${TEXT.account}<input id="w-account" inputmode="numeric" autocomplete="off" ${ok ? '' : 'disabled'}></label>
+        <label>${TEXT.amount}<input id="w-amount" inputmode="numeric" value="${ok ? balance('confirmed') : ''}" ${ok ? '' : 'disabled'}></label>
+      </div>
+      <div class="foot"><button type="button" class="btn primary" data-a="withdraw" ${ok ? '' : 'disabled'}>${TEXT.withdrawDo}</button></div></div>`;
+  },
+
+  s11: () => `<div class="screen">${bar({ back: true, points: false, left: `<h1>${TEXT.settings}</h1>` })}
+    <div class="body"><button type="button" class="btn" style="flex:none" data-a="logout">${TEXT.logout}</button><button type="button" class="btn" style="flex:none" data-a="leaveAsk">${TEXT.leave}</button></div></div>`,
+};
+
+function searchHtml() {
+  const recent = S.recentStations.filter(s => S.search.f === 'final' || !s.lines);
+  return `<div class="full"><div class="bar"><button type="button" class="icon-btn" data-a="closeSearch" aria-label="닫기">${ICON.close}</button><input id="q" placeholder="${TEXT.searchFrom}" autocomplete="off" aria-label="${TEXT.searchFrom}"></div>
+    <div class="body"><div class="chips">${recent.map(s => `<button type="button" class="chip" data-a="pick" data-n="${s.name}">${s.name}</button>`).join('')}</div><div id="results"></div></div></div>`;
+}
+function resultsHtml() {
+  const q = S.search.q.trim();
+  if (!q) return '';
+  const main = MAIN.filter(n => hit(n, q)).map(n => `<button type="button" class="result" data-a="pick" data-n="${n}">${n}<span>2호선</span></button>`);
+  const other = S.search.f === 'final' ? OTHER.filter(o => hit(o.name, q)).map(o => `<button type="button" class="result" data-a="pick" data-n="${o.name}">${o.name}<span>${o.lines.join(', ')}</span></button>`) : [];
+  return main.concat(other).join('');
+}
+function sheetHtml() {
+  const t = S.sheet;
+  let inner = '';
+  if (t === 'menu') inner = ['s9', 's10', 's11'].map(s => `<button type="button" class="btn" data-a="go" data-s="${s}">${TEXT.menu[s]}</button>`).join('');
+  if (t === 'cancel') {
+    const v = S.listing.views;
+    inner = `<h1>${TEXT.cancelAsk}</h1>${v ? `<div>${TEXT.cancelWarn(v)}</div>` : ''}<div class="pair"><button type="button" class="btn" data-a="cancelDo">${TEXT.cancelYes}</button><button type="button" class="btn primary" data-a="closeSheet">${TEXT.keep}</button></div>`;
+  }
+  if (t === 'leave') inner = `<h1>${TEXT.leaveAsk}</h1><div>${TEXT.leaveWarn(won(balance('confirmed') + balance('pending')))}</div><div class="pair"><button type="button" class="btn" data-a="leaveDo">${TEXT.leaveYes}</button><button type="button" class="btn primary" data-a="closeSheet">${TEXT.no}</button></div>`;
+  if (t === 'demo') {
+    const l = S.listing;
+    const jumps = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11'].map((s, i) => `<button type="button" class="chip" data-a="jump" data-s="${s}">${['로그인', '차량번호', '역 입력', '좌석', '신발 사진', '판매 중', '판매글 목록', '자리 정보', '내역', '출금', '설정'][i]}</button>`).join('');
+    inner = `<h1>시연 도구</h1><div class="muted">앱 화면이 아닙니다. 시안을 넘겨 볼 때만 씁니다.</div>
+      <h2>화면 바로 가기</h2><div class="chips">${jumps}</div>
+      <h2>판매 중일 때</h2>${l ? `<div class="muted">${l.endStation} 도착 예정 시각(등록 ${l.endMinutes}분 뒤)에 자동으로 끝남</div>` : '<div class="muted">지금은 판매 중인 자리가 없음</div>'}
+      <div class="chips"><button type="button" class="chip" data-a="demoView" ${l ? '' : 'disabled'}>한 명이 봄</button><button type="button" class="chip" data-a="demoEnd" ${l ? '' : 'disabled'}>종료 시각으로 건너뛰기</button></div>
+      <h2>포인트</h2><div class="chips"><button type="button" class="chip" data-a="demoPoints" data-v="0">확정 0p</button><button type="button" class="chip" data-a="demoPoints" data-v="1000">확정 1,000p</button><button type="button" class="chip" data-a="demoPoints" data-v="12000">확정 12,000p</button></div>
+      <h2>그 밖</h2><div class="chips"><button type="button" class="chip ${S.demoEmpty ? 'sel' : ''}" data-a="demoEmpty">판매글 없는 열차</button><button type="button" class="chip" data-a="demoTheme">화면 밝기: ${{ auto: '자동', light: '밝게', dark: '어둡게' }[S.theme]}</button><button type="button" class="chip" data-a="demoReset">처음부터 다시</button></div>
+      <button type="button" class="btn primary" data-a="closeSheet">닫기</button>`;
+  }
+  return `<div class="dim" data-a="dimClose"><div class="sheet">${inner}</div></div>`;
+}
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg) { $('toast').textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 2200); }
+function render() {
+  const root = document.documentElement;
+  if (S.theme === 'auto') { if (HOST_THEME) root.dataset.theme = HOST_THEME; else delete root.dataset.theme; } else root.dataset.theme = S.theme;
+  $('app').innerHTML = SCREENS[S.screen]();
+  $('overlay').innerHTML = S.search ? searchHtml() : S.sheet ? sheetHtml() : '';
+  if (S.search) { $('q').value = S.search.q; $('results').innerHTML = resultsHtml(); $('q').focus(); }
+  const map = $('map');
+  if (map) map.scrollLeft = (map.scrollWidth - map.clientWidth) / 2;
+}
+
+/* ===== 8. 누르면 일어나는 일 ===== */
+function demoContext() {
+  if (!S.loggedIn) ACT.login();
+  if (!S.car) S.car = '2305';
+  if (!routeReady()) ACT.recent({ i: 0 });
+}
+const ACT = {
+  login() { S.loggedIn = true; add('signup', CONFIG.signupPoints, 'confirmed'); S.screen = 's2'; },
+  key(d) {
+    if (S.car.length >= LINE.carNumberDigits) return;
+    S.car += d.k; S.carErr = false;
+    if (S.car.length < LINE.carNumberDigits) return;
+    const f = Number(S.car.slice(2));
+    if (S.car[0] === LINE.line && f >= LINE.formationRange[0] && f <= LINE.formationRange[1]) S.screen = 's3';
+    else { S.car = ''; S.carErr = true; }
+  },
+  del() { S.car = S.car.slice(0, -1); },
+  editCar() { S.car = ''; S.screen = 's2'; },
+  openSearch(d) { S.search = { f: d.f, q: '' }; },
+  closeSearch() { S.search = null; },
+  pick(d) {
+    const st = MAIN.includes(d.n) ? { name: d.n, lines: null } : OTHER.find(o => o.name === d.n);
+    if (S.search.f === 'from') S.from = st.name; else { S.final = st; S.alight = null; }
+    rememberStation(st); S.dirPicked = false; S.search = null; settle();
+  },
+  pickTransfer(d) { S.alight = d.n; S.dirPicked = false; settle(); },
+  pickDir(d) { S.dir = d.d; S.dirPicked = true; },
+  swap() {
+    if (!S.from || !S.final) return;
+    const oldFrom = S.from;
+    S.from = S.final.lines ? S.alight : S.final.name;
+    S.final = { name: oldFrom, lines: null };
+    S.dirPicked = false; settle();
+  },
+  recent(d) { const r = S.recents[d.i]; S.from = r.from; S.final = r.final; S.alight = r.alight; S.dir = r.dir; S.dirPicked = true; settle(); },
+  sell() { if (!canSell()) return; saveRecent(); S.side = null; S.seat = null; S.screen = 's4'; },
+  buy() { if (!routeReady()) return; saveRecent(); S.market = buildMarket(); S.screen = 's7'; },
+  side(d) { S.side = d.v; },
+  mapJump(d) { const el = $('sec-' + d.s); if (el) el.scrollIntoView({ inline: 'center', block: 'nearest' }); return false; },
+  seat(d) { S.seat = convertSeat(S.side, Number(d.p)); S.screen = 's5'; },
+  shutter() { registerListing(); S.screen = 's6'; },
+  cancelAsk() { S.sheet = 'cancel'; },
+  cancelDo() { closeListing('cancelled'); S.sheet = null; home(); toast(TEXT.saleCancelled); },
+  view(d) {
+    const l = S.market[d.i];
+    if (!S.bought[l.id]) {
+      if (balance('confirmed') < CONFIG.viewPrice) return;
+      add('view', -CONFIG.viewPrice, 'confirmed', l.id);
+      S.bought[l.id] = true; l.views++;
+      S.views.unshift({ dist: distText(l.diff), alight: l.alight, k: l.k });
+    }
+    S.viewing = l; S.screen = 's8';
+  },
+  back() {
+    const s = S.screen;
+    if (s === 's3') ACT.editCar();
+    else if (s === 's4') { if (S.side) S.side = null; else S.screen = 's3'; }
+    else if (s === 's5') S.screen = 's4';
+    else if (s === 's7') S.screen = 's3';
+    else if (s === 's8') S.screen = 's7';
+    else home();
+  },
+  menu() { S.sheet = 'menu'; },
+  go(d) { S.sheet = null; S.screen = d.s; },
+  closeSheet() { S.sheet = null; },
+  dimClose(d, el, ev) { if (ev.target !== el) return false; S.sheet = null; },
+  withdraw() {
+    const amt = Number($('w-amount').value);
+    if (!(amt >= CONFIG.minWithdraw && amt <= balance('confirmed'))) { $('w-amount').focus(); return false; }
+    add('withdraw', -amt, 'confirmed'); home(); toast(TEXT.withdrawDone);
+  },
+  logout() { const t = S.theme; S = fresh(); S.theme = t; },
+  leaveAsk() { S.sheet = 'leave'; },
+  leaveDo() { const t = S.theme; S = fresh(); S.theme = t; },
+  demoOpen() { S.search = null; S.sheet = 'demo'; },
+  jump(d) {
+    S.sheet = null; S.search = null;
+    if (d.s === 's1') { const t = S.theme; S = fresh(); S.theme = t; return; }
+    demoContext();
+    if (d.s === 's2') S.car = '';
+    if (d.s === 's4') S.side = null;
+    if (d.s === 's5') { S.side = 'left'; S.seat = convertSeat('left', 10); }
+    if (d.s === 's6' && !S.listing) { S.side = 'left'; S.seat = convertSeat('left', 10); registerListing(); }
+    if (d.s === 's7' || d.s === 's8') { S.market = buildMarket(); S.viewing = S.market[0] || null; if (d.s === 's8' && !S.viewing) d = { s: 's7' }; }
+    S.screen = d.s;
+  },
+  demoView() { if (!S.listing) return; S.listing.views++; add('sale', CONFIG.viewPrice, 'pending', S.listing.id); },
+  demoEnd() { if (!S.listing) return; closeListing('ended'); S.sheet = null; if (S.screen === 's6') home(); toast(TEXT.saleEnded); },
+  demoPoints(d) { add('demo', Number(d.v) - balance('confirmed'), 'confirmed'); },
+  demoEmpty() { S.demoEmpty = !S.demoEmpty; S.market = buildMarket(); },
+  demoTheme() { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme]; },
+  demoReset() { S = fresh(); },
+};
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.a];
+  if (fn && fn(el.dataset, el, ev) !== false) render();
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'q' && S.search) { S.search.q = ev.target.value; $('results').innerHTML = resultsHtml(); }
+});
+
+/* 새 버전이 올라와도 보던 화면을 유지 */
+const hot = window.claude && window.claude.hot;
+function start(saved) { if (saved && saved.screen && SCREENS[saved.screen]) S = Object.assign(fresh(), saved, { search: null }); render(); }
+if (hot && hot.snapshot) hot.snapshot(() => S);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+</script>
+</body>
+</html>
